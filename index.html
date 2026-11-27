@@ -96,20 +96,41 @@ canvas {
 
 .controls {
   display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
+  gap: 8px;
 }
 
-.controls b { color: #fff; }
-.tip { text-align: right; }
-
-.pill {
-  padding: 5px 9px;
+.player-controls {
+  min-width: 145px;
+  padding: 9px 11px;
   border: 1px solid #ffffff28;
-  border-radius: 99px;
-  color: #dce9df;
-  white-space: nowrap;
+  border-radius: 9px;
+  background: #ffffff08;
 }
+
+.player-controls h2 {
+  margin: 0 0 7px;
+  color: #eff7ee;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+
+.control-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.key {
+  min-width: 23px;
+  padding: 1px 5px;
+  border: 1px solid #ffffff28;
+  border-radius: 5px;
+  color: #dce9df;
+  text-align: center;
+}
+
+.tip { text-align: right; }
 
 button {
   padding: 8px 12px;
@@ -134,7 +155,9 @@ button:hover { background: #fff; }
   .scoreboard { grid-area: score; justify-self: center; }
   .below { display: block; }
   .tip { margin-top: 9px; text-align: left; }
-  .controls { gap: 10px; }
+  .controls { gap: 6px; }
+  .player-controls { min-width: 0; padding: 8px; }
+  .control-list { gap: 4px 6px; }
   .tag { display: none; }
 }
 </style>
@@ -160,15 +183,28 @@ button:hover { background: #fff; }
 
   <div class="below">
     <div class="controls">
-      <span><span class="pill">W A S D</span> Move</span>
-      <span><span class="pill">Q</span> Shoot</span>
-      <span><span class="pill">E</span> Pass</span>
-      <span><span class="pill">P</span> Forward</span>
-      <span><span class="pill">L</span> Left</span>
-      <span><span class="pill">;</span> Back</span>
-      <span><span class="pill">'</span> Right</span>
-      <span><span class="pill">O</span> Shoot</span>
-      <span><span class="pill">[</span> Pass</span>
+      <section class="player-controls" aria-label="Player 1 controls">
+        <h2>Player 1</h2>
+        <div class="control-list">
+          <span class="key">W</span><span>Move up</span>
+          <span class="key">A</span><span>Move left</span>
+          <span class="key">S</span><span>Move down</span>
+          <span class="key">D</span><span>Move right</span>
+          <span class="key">Q</span><span>Shoot</span>
+          <span class="key">E</span><span>Pass</span>
+        </div>
+      </section>
+      <section class="player-controls" aria-label="Player 2 controls">
+        <h2>Player 2</h2>
+        <div class="control-list">
+          <span class="key">P</span><span>Move up</span>
+          <span class="key">L</span><span>Move left</span>
+          <span class="key">;</span><span>Move down</span>
+          <span class="key">'</span><span>Move right</span>
+          <span class="key">O</span><span>Shoot</span>
+          <span class="key">[</span><span>Pass</span>
+        </div>
+      </section>
     </div>
     <div class="tip">
       Blue attacks right · Red attacks left<br>
