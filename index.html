@@ -642,17 +642,9 @@ button:hover { background: #fff; }
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fff';
       ctx.font = '900 64px system-ui';
-      const message = gameOver
-        ? `${score[0] >= winningScore ? 'BLUE' : 'RED'} WINS!`
-        : (score[0] > score[1] ? 'BLUE SCORES!' : 'RED SCORES!');
-      ctx.fillText(message, W / 2, H / 2 - 6);
-      ctx.font = '24px system-ui';
-      ctx.fillStyle = '#d3e3d8';
-      ctx.fillText(
-        gameOver ? 'First to 5 goals · press Restart for a new match' : 'Kick-off in a moment · or press Space',
-        W / 2,
-        H / 2 + 42
-      );
+      const scoringTeam = score[0] > score[1] ? 'BLUE' : 'RED';
+      ctx.fillText('WOHOO', W / 2, H / 2 - 26);
+      ctx.fillText(`${scoringTeam} team scores 🎉!`, W / 2, H / 2 + 48);
     }
   }
 
