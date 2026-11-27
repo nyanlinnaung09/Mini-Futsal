@@ -96,6 +96,42 @@ h1 {
   box-shadow: 0 16px 50px #0007;
 }
 
+.start-screen {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #07140e99;
+}
+
+.start-screen[hidden] { display: none; }
+.start-screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.start-button {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 34px;
+  border: 2px solid #fff5c2;
+  border-radius: 999px;
+  background: #f3d85b;
+  color: #25311f;
+  font-size: clamp(15px, 2vw, 22px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  box-shadow: 0 5px 18px #0009;
+}
+
+.start-button:hover { background: #ffeb82; }
+
 canvas {
   position: absolute;
   inset: 0;
@@ -115,8 +151,16 @@ canvas {
 }
 
 .controls {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
   gap: 8px;
+}
+
+.creator-credit {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .player-controls {
@@ -256,6 +300,10 @@ body[data-theme="light"] .theme-toggle .knob {
 
   <div class="stage">
     <canvas id="game" width="1702" height="987" aria-label="Futsal game"></canvas>
+    <div class="start-screen" id="start-screen">
+      <img src="assets/controls-screen.png" alt="Keyboard controls: blue team uses WASD to move, Q to shoot, E to pass; red team uses P, L, semicolon, and apostrophe to move, O to shoot, and left bracket to pass.">
+      <button class="start-button" id="start-button" type="button">START</button>
+    </div>
   </div>
 
   <div class="below">
@@ -282,10 +330,14 @@ body[data-theme="light"] .theme-toggle .knob {
           <span class="key">[</span><span>Pass</span>
         </div>
       </section>
+      <div class="creator-credit">
+        Made by Nyan Lin Aung<br>
+        For any suggestion text me on discord!<br>
+        @nl0086
+      </div>
     </div>
     <div class="tip">
-      Blue attacks right · Red attacks left<br>
-      Press <b>Space</b> after a goal to kick off
+      <div>Press <b>Space</b> after a goal to kick off</div>
     </div>
   </div>
 </main>
@@ -312,6 +364,8 @@ body[data-theme="light"] .theme-toggle .knob {
 
   const c = document.querySelector('#game');
   const ctx = c.getContext('2d');
+  const goImage = new Image();
+  goImage.src = 'assets/go-text.png';
   const W = c.width,
     H = c.height;
   const pitch = {
@@ -326,6 +380,8 @@ body[data-theme="light"] .theme-toggle .knob {
   const keys = new Set();
   const winningScore = 5;
   let score = [0, 0],
+    gameStarted = false,
+    goTimer = 0,
     paused = false,
     gameOver = false,
     ballHasMoved = false,
@@ -453,6 +509,8 @@ body[data-theme="light"] .theme-toggle .knob {
   }
 
   function update(dt) {
+    if (!gameStarted) return;
+    if (goTimer > 0) goTimer = Math.max(0, goTimer - dt);
     if (paused) {
       if (gameOver) return;
       goalTimer -= dt;
@@ -581,7 +639,7 @@ body[data-theme="light"] .theme-toggle .knob {
   }
 
   function action(team, shoot) {
-    if (paused) return;
+    if (!gameStarted || paused) return;
     let idx = controlled[team];
     let p = players[ball.owner !== null && players[ball.owner].team === team ? ball.owner : idx];
     let dir = team === 0 ? 1 : -1;
@@ -629,11 +687,25 @@ body[data-theme="light"] .theme-toggle .knob {
   window.addEventListener('keyup', e => keys.delete(e.code));
   window.addEventListener('blur', () => keys.clear());
 
+  function showStartScreen() {
+    gameStarted = false;
+    goTimer = 0;
+    document.querySelector('#start-screen').hidden = false;
+  }
+
+  document.querySelector('#start-button').onclick = () => {
+    if (gameStarted) return;
+    document.querySelector('#start-screen').hidden = true;
+    gameStarted = true;
+    goTimer = 1.2;
+  };
+
   document.querySelector('#reset').onclick = () => {
     score = [0, 0];
     document.querySelector('#bs').textContent = '0';
     document.querySelector('#rs').textContent = '0';
     resetPositions();
+    showStartScreen();
   };
 
   function draw() {
@@ -750,6 +822,19 @@ body[data-theme="light"] .theme-toggle .knob {
         ctx.fillText('WOHOO', W / 2, H / 2 - 26);
         ctx.fillText(`${scoringTeam} team scores 🎉!`, W / 2, H / 2 + 48);
       }
+    }
+
+    if (goTimer > 0 && gameStarted) {
+      ctx.save();
+      ctx.fillStyle = '#07140ecc';
+      ctx.fillRect(0, 0, W, H);
+      if (goImage.complete && goImage.naturalWidth > 0) {
+        const imageScale = Math.min(W / goImage.naturalWidth, H / goImage.naturalHeight);
+        const imageWidth = goImage.naturalWidth * imageScale;
+        const imageHeight = goImage.naturalHeight * imageScale;
+        ctx.drawImage(goImage, (W - imageWidth) / 2, (H - imageHeight) / 2, imageWidth, imageHeight);
+      }
+      ctx.restore();
     }
   }
 
