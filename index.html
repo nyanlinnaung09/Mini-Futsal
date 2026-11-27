@@ -9,14 +9,34 @@
   box-sizing: border-box;
 }
 
+:root {
+  color-scheme: dark;
+  --page-bg: #101c24;
+  --page-text: #eff7ee;
+  --muted: #a7b8b1;
+  --panel-border: #ffffff28;
+  --panel-bg: #ffffff08;
+  --key-text: #dce9df;
+}
+
+body[data-theme="light"] {
+  color-scheme: light;
+  --page-bg: #fff9df;
+  --page-text: #342f1f;
+  --muted: #71694e;
+  --panel-border: #6b613322;
+  --panel-bg: #ffffff82;
+  --key-text: #45402d;
+}
+
 body {
   display: grid;
   min-height: 100vh;
   margin: 0;
   padding: 20px;
   place-items: center;
-  background: #101c24;
-  color: #eff7ee;
+  background: var(--page-bg);
+  color: var(--page-text);
   font: 16px/1.4 system-ui, -apple-system, sans-serif;
 }
 
@@ -42,7 +62,7 @@ h1 {
 }
 
 .tag {
-  color: #a7b8b1;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -57,10 +77,10 @@ h1 {
 
 .scoreboard .blue { color: #67c5ff; }
 .scoreboard .red { color: #ff8175; }
-.scoreboard b { color: #eff7ee; }
+.scoreboard b { color: var(--page-text); }
 
 .scoreboard small {
-  color: #aabbb4;
+  color: var(--muted);
   font-size: 11px;
   letter-spacing: 0.12em;
 }
@@ -90,7 +110,7 @@ canvas {
   justify-content: space-between;
   gap: 12px;
   padding-top: 12px;
-  color: #b8c8c0;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -102,14 +122,14 @@ canvas {
 .player-controls {
   min-width: 145px;
   padding: 9px 11px;
-  border: 1px solid #ffffff28;
+  border: 1px solid var(--panel-border);
   border-radius: 9px;
-  background: #ffffff08;
+  background: var(--panel-bg);
 }
 
 .player-controls h2 {
   margin: 0 0 7px;
-  color: #eff7ee;
+  color: var(--page-text);
   font-size: 12px;
   letter-spacing: 0.05em;
 }
@@ -124,9 +144,9 @@ canvas {
 .key {
   min-width: 23px;
   padding: 1px 5px;
-  border: 1px solid #ffffff28;
+  border: 1px solid var(--panel-border);
   border-radius: 5px;
-  color: #dce9df;
+  color: var(--key-text);
   text-align: center;
 }
 
@@ -144,6 +164,58 @@ button {
 
 button:hover { background: #fff; }
 
+.actions {
+  display: flex;
+  grid-column: 3;
+  justify-self: end;
+  align-items: center;
+  gap: 9px;
+}
+
+.theme-toggle {
+  position: relative;
+  display: flex;
+  width: 82px;
+  height: 38px;
+  align-items: center;
+  justify-content: space-around;
+  padding: 4px;
+  border: 1px solid #ffffff30;
+  border-radius: 999px;
+  background: #263944;
+  color: #fff7ce;
+  font-size: 17px;
+}
+
+.theme-toggle:hover { background: #304852; }
+.theme-toggle .knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #eaf2e5;
+  box-shadow: 0 1px 4px #0004;
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+body[data-theme="light"] .theme-toggle {
+  border-color: #cfc28b;
+  background: #e8d995;
+  color: #554b27;
+}
+
+body[data-theme="light"] .theme-toggle:hover { background: #efdfa2; }
+body[data-theme="light"] .theme-toggle .knob {
+  transform: translateX(44px);
+  background: #fffdf2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle .knob { transition: none; }
+}
+
 @media (max-width: 650px) {
   body { padding: 10px; }
   header {
@@ -151,7 +223,7 @@ button:hover { background: #fff; }
     grid-template-columns: 1fr auto;
   }
   header > div:first-child { grid-area: title; }
-  header button { grid-area: button; }
+  .actions { grid-area: button; }
   .scoreboard { grid-area: score; justify-self: center; }
   .below { display: block; }
   .tip { margin-top: 9px; text-align: left; }
@@ -174,7 +246,12 @@ button:hover { background: #fff; }
       <small>—</small>
       <span class="red"><b id="rs">0</b> RED</span>
     </div>
-    <button id="reset">Restart</button>
+    <div class="actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to light mode">
+        <span aria-hidden="true">☾</span><span aria-hidden="true">☀</span><span class="knob"></span>
+      </button>
+      <button id="reset">Restart</button>
+    </div>
   </header>
 
   <div class="stage">
@@ -215,6 +292,24 @@ button:hover { background: #fff; }
 
 <script>
 (() => {
+  const themeToggle = document.querySelector('#theme-toggle');
+  const savedTheme = localStorage.getItem('mini-futsal-theme');
+  document.body.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+
+  function updateThemeToggle() {
+    const isLight = document.body.dataset.theme === 'light';
+    themeToggle.setAttribute('aria-checked', String(isLight));
+    themeToggle.setAttribute('aria-label', `Switch to ${isLight ? 'dark' : 'light'} mode`);
+  }
+
+  updateThemeToggle();
+  themeToggle.addEventListener('click', () => {
+    const nextTheme = document.body.dataset.theme === 'light' ? 'dark' : 'light';
+    document.body.dataset.theme = nextTheme;
+    localStorage.setItem('mini-futsal-theme', nextTheme);
+    updateThemeToggle();
+  });
+
   const c = document.querySelector('#game');
   const ctx = c.getContext('2d');
   const W = c.width,
