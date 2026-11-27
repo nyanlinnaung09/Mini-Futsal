@@ -641,10 +641,20 @@ button:hover { background: #fff; }
       ctx.fillRect(0, 0, W, H);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fff';
-      ctx.font = '900 64px system-ui';
       const scoringTeam = score[0] > score[1] ? 'BLUE' : 'RED';
-      ctx.fillText('WOHOO', W / 2, H / 2 - 26);
-      ctx.fillText(`${scoringTeam} team scores 🎉!`, W / 2, H / 2 + 48);
+      if (gameOver) {
+        ctx.font = '900 72px system-ui';
+        ctx.fillText('Congrats!', W / 2, H / 2 - 85);
+        ctx.font = '900 58px system-ui';
+        ctx.fillText(`${scoringTeam} team won! 🏆🎉`, W / 2, H / 2 + 5);
+        ctx.font = '26px system-ui';
+        ctx.fillStyle = '#d3e3d8';
+        ctx.fillText('Press Restart to play again!', W / 2, H - 48);
+      } else {
+        ctx.font = '900 64px system-ui';
+        ctx.fillText('WOHOO', W / 2, H / 2 - 26);
+        ctx.fillText(`${scoringTeam} team scores 🎉!`, W / 2, H / 2 + 48);
+      }
     }
   }
 
